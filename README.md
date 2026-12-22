@@ -4,6 +4,15 @@ A production-grade, durable workflow execution engine built in Java 21 + React â
 
 ---
 
+## What happens after an interruption?
+
+Consider an order with three steps. Reserve inventory, collect payment, then arrange shipping.
+
+- **Worker restart.** If the worker stops after the reservation checkpoint, [RecoveryService](backend/src/main/java/com/cascade/engine/RecoveryService.java) loads running workflows at startup and restores their saved outputs. The [execution engine](backend/src/main/java/com/cascade/engine/ExecutionEngine.java) can reuse the completed reservation.
+- **Permanent failure.** If shipping fails after payment and the workflow defines compensating actions, the [compensation orchestrator](backend/src/main/java/com/cascade/engine/CompensationOrchestrator.java) can refund the payment before releasing the reservation.
+
+A crash can also happen after an external service accepts a request but before the checkpoint is saved. Use an idempotency key for that external operation so retrying it is safe.
+
 ## Features
 
 | Feature | Details |
