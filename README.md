@@ -223,13 +223,19 @@ CREATE DATABASE cascade;
 ### 2. Start the backend
 ```powershell
 # Windows PowerShell
-$env:JAVA_HOME = "C:\Program Files\Java\jdk-25"
-$wrapperJar = "backend\.mvn\wrapper\maven-wrapper.jar"
-$projectBase = "$(pwd)\backend"
-Set-Location $projectBase
 $env:DATABASE_URL = "jdbc:postgresql://localhost:5432/cascade?user=postgres&password=YOUR_PASSWORD"
-& "$env:JAVA_HOME\bin\java.exe" -classpath $wrapperJar "-Dmaven.multiModuleProjectDirectory=$projectBase" org.apache.maven.wrapper.MavenWrapperMain spring-boot:run
+cd backend
+.\mvnw.cmd spring-boot:run
 ```
+
+```bash
+# macOS and Linux
+export DATABASE_URL="jdbc:postgresql://localhost:5432/cascade?user=postgres&password=YOUR_PASSWORD"
+cd backend
+./mvnw spring-boot:run
+```
+
+The wrapper script downloads the right Maven version the first time you run it. If it can't find Java, set `JAVA_HOME` to your JDK folder.
 
 Backend starts on **http://localhost:8080** (or use `-Dserver.port=8081` if 8080 is taken).
 
@@ -315,13 +321,12 @@ PENDING → RUNNING → COMPLETED
 
 ## Running Tests
 
-```powershell
-$env:JAVA_HOME = "C:\Program Files\Java\jdk-25"
-$wrapperJar = "backend\.mvn\wrapper\maven-wrapper.jar"
-$projectBase = "$(pwd)\backend"
-Set-Location $projectBase
-& "$env:JAVA_HOME\bin\java.exe" -classpath $wrapperJar "-Dmaven.multiModuleProjectDirectory=$projectBase" org.apache.maven.wrapper.MavenWrapperMain test "-Dtest=WorkflowParserTest,ExecutionEngineTest,Phase3FeaturesTest,CompensationOrchestratorTest"
+```bash
+cd backend
+./mvnw test "-Dtest=WorkflowParserTest,ExecutionEngineTest,Phase3FeaturesTest,CompensationOrchestratorTest"
 ```
+
+On Windows, use `.\mvnw.cmd` instead of `./mvnw`.
 
 **24 tests, 0 failures.**
 
